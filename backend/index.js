@@ -12,6 +12,9 @@ app.get('/api/health', (req, res) => {
   res.json({ estado: 'ok' });
 });
 
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/usuarios', require('./routes/usuarios'));
+
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => console.log('Conectado a MongoDB'))
