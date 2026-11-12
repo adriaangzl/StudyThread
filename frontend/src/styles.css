@@ -1,1 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
+body {
+  margin: 0;
+  font-family: Inter, Arial, sans-serif;
+  background: #f3f5fb;
+  color: #161b33;
+}
+.acceso {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tarjeta {
+  background: #fff;
+  width: 360px;
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(43, 51, 112, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+h1 { margin: 0; font-size: 24px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: #6b7390; }
+input { padding: 12px; border: 1px solid #e4e8f4; border-radius: 12px; font-size: 15px; background: #f8f9fd; }
+button { padding: 14px; border: 0; border-radius: 14px; background: #4f46e5; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.error { margin: 0; color: #f25c3d; font-size: 14px; }
+.enlace { margin: 0; font-size: 14px; text-align: center; color: #6b7390; }
+.enlace a { color: #4f46e5; font-weight: 700; text-decoration: none; }

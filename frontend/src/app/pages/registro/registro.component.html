@@ -1,0 +1,19 @@
+<main class="acceso">
+  <form class="tarjeta" (ngSubmit)="crear()">
+    <h1>Crear cuenta</h1>
+    <label>Correo
+      <input type="email" name="correo" [(ngModel)]="correo" required />
+    </label>
+    <label>Contraseña
+      <input type="password" name="contrasena" [(ngModel)]="contrasena" required />
+    </label>
+    <label>Repite la contraseña
+      <input type="password" name="repetir" [(ngModel)]="repetir" required />
+    </label>
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+    <button type="submit" [disabled]="cargando">Registrarme</button>
+    <p class="enlace">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+  </form>
+</main>
