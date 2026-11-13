@@ -1,1 +1,13 @@
-<router-outlet />
+   @if (auth.estaAutenticado()) {
+     <header class="barra-superior">
+       <a routerLink="/inicio" class="logo">
+            <img src="logo-header.png" alt="">    
+        </a>
+       <nav>
+         <a routerLink="/inicio">Inicio</a>
+         <a routerLink="/preparar">Nueva sesión</a>
+         <button type="button" class="secundario" (click)="salir()">Cerrar sesión</button>
+       </nav>
+     </header>
+   }
+   <router-outlet />

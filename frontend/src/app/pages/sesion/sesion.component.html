@@ -2,7 +2,7 @@
   @if (sesion) {
     <h1>{{ sesion.objetivo }}</h1>
     <p>{{ hechos }} de {{ sesion.pasos.length }} pasos completados</p>
-
+    <div class="barra"><div [style.width.%]="porcentaje"></div></div>
     @if (siguiente) {
       <section class="siguiente">
         <small>Siguiente paso</small>

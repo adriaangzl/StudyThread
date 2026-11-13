@@ -1,19 +1,41 @@
-<main class="acceso">
-  <form class="tarjeta" (ngSubmit)="crear()">
-    <h1>Crear cuenta</h1>
-    <label>Correo
-      <input type="email" name="correo" [(ngModel)]="correo" required />
-    </label>
-    <label>Contraseña
-      <input type="password" name="contrasena" [(ngModel)]="contrasena" required />
-    </label>
-    <label>Repite la contraseña
-      <input type="password" name="repetir" [(ngModel)]="repetir" required />
-    </label>
-    @if (error) {
-      <p class="error">{{ error }}</p>
-    }
-    <button type="submit" [disabled]="cargando">Registrarme</button>
-    <p class="enlace">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
-  </form>
+<main class="acceso-dividido">
+  <section class="panel-marca">
+    <span class="burbuja b1"></span>
+    <span class="burbuja b2"></span>
+    <span class="burbuja b3"></span>
+    <span class="burbuja b4"></span>
+    <span class="burbuja b5"></span>
+    <div class="logo claro">
+      <img src="logo-blanco.png" alt="" > 
+    </div>
+    <p class="lema">Estudia con apoyo cuando te cuesta.</p>
+    <ul class="ventajas">
+      <li>Define qué quieres conseguir</li>
+      <li>Pide ayuda en un clic si te bloqueas</li>
+      <li>Retoma justo donde lo dejaste</li>
+    </ul>
+  </section>
+
+  <section class="panel-form">
+    <form class="tarjeta" (ngSubmit)="crear()">
+      <div class="titulo-form">
+        <h1>Crear cuenta</h1>
+        <p>Solo necesitas un correo y una contraseña</p>
+      </div>
+      <label>Correo
+        <input type="email" name="correo" [(ngModel)]="correo" placeholder="tu@correo.com" required />
+      </label>
+      <label>Contraseña
+        <input type="password" name="contrasena" [(ngModel)]="contrasena" placeholder="Mínimo 6 caracteres" required />
+      </label>
+      <label>Repite la contraseña
+        <input type="password" name="repetir" [(ngModel)]="repetir" required />
+      </label>
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+      <button type="submit" [disabled]="cargando">Registrarme</button>
+      <p class="enlace">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+    </form>
+  </section>
 </main>

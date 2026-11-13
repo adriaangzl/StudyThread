@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="280" viewBox="0 0 1040 280">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#7C75F0"/>
+    </linearGradient>
+  </defs>
+  <g id="StudyThread-logo-horizontal">
+    <g transform="translate(20 20) scale(0.5)">
+      <rect width="512" height="512" rx="116" fill="url(#g)"/>
+      <path d="M346 148 C346 92 166 92 166 176 C166 252 346 238 346 330 C346 420 166 412 166 360" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round"/>
+      <circle cx="346" cy="148" r="30" fill="#FFFFFF"/>
+      <circle cx="166" cy="360" r="30" fill="#FF7A59" stroke="#FFFFFF" stroke-width="12"/>
+    </g>
+    <text x="320" y="178" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="112" fill="#161B33"><tspan font-weight="500">Study</tspan><tspan font-weight="800" fill="#4F46E5">Thread</tspan></text>
+  </g>
+</svg>

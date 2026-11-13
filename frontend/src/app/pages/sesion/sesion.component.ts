@@ -26,6 +26,9 @@ export class SesionComponent implements OnInit {
   get hechos() {
     return this.sesion.pasos.filter((p: any) => p.completado).length;
   }
+  get porcentaje() {
+  return this.sesion.pasos.length ? (this.hechos / this.sesion.pasos.length) * 100 : 0;
+  }
 
   get siguiente() {
     return this.sesion.pasos.find((p: any) => !p.completado);
