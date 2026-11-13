@@ -1,0 +1,23 @@
+<main class="pagina">
+  <h1>Preparar sesión</h1>
+
+  <label>¿Qué quieres conseguir hoy?
+    <input [(ngModel)]="objetivo" placeholder="Ej: entender el tema 3 de redes" />
+  </label>
+
+  <h2>Pasos pequeños</h2>
+  <ol>
+    @for (p of pasos; track $index) {
+      <li>{{ p }} <button type="button" class="secundario" (click)="quitar($index)">Quitar</button></li>
+    }
+  </ol>
+  <div class="fila">
+    <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Añade un paso" />
+    <button type="button" (click)="anadir()">Añadir</button>
+  </div>
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+  <button type="button" (click)="empezar()" [disabled]="cargando">Empezar sesión</button>
+</main>

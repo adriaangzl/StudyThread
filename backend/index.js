@@ -14,7 +14,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/usuarios', require('./routes/usuarios'));
-
+app.use('/api/sesiones', require('./routes/sesiones'));
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => console.log('Conectado a MongoDB'))

@@ -1,0 +1,35 @@
+<main class="pagina">
+  @if (sesion) {
+    <h1>{{ sesion.objetivo }}</h1>
+    <p>{{ hechos }} de {{ sesion.pasos.length }} pasos completados</p>
+
+    @if (siguiente) {
+      <section class="siguiente">
+        <small>Siguiente paso</small>
+        <strong>{{ siguiente.texto }}</strong>
+        <button type="button" (click)="marcar(siguiente)">Marcar hecho</button>
+      </section>
+    } @else if (sesion.pasos.length > 0) {
+      <p>Has completado todos los pasos.</p>
+    }
+
+    <ul class="pasos">
+      @for (p of sesion.pasos; track p._id) {
+        <li [class.hecho]="p.completado">
+          <label>
+            <input type="checkbox" [checked]="p.completado" (change)="marcar(p)" />
+            {{ p.texto }}
+          </label>
+        </li>
+      }
+    </ul>
+
+    <div class="fila">
+      <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Añadir un paso" />
+      <button type="button" (click)="anadir()">Añadir</button>
+    </div>
+  }
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+</main>

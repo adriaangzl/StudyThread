@@ -2,6 +2,9 @@ import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { RegistroComponent } from './pages/registro/registro.component';
 import { InicioComponent } from './pages/inicio/inicio.component';
+import { authGuard } from './guards/auth.guard';
+import { SesionComponent } from './pages/sesion/sesion.component';
+import { PrepararComponent } from './pages/preparar/preparar.component';
 
 
 export const routes: Routes = [
@@ -9,4 +12,6 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'registro', component: RegistroComponent },
   { path: 'inicio', component: InicioComponent },
+  { path: 'preparar', component: PrepararComponent, canActivate: [authGuard] },
+  { path: 'sesion/:id', component: SesionComponent, canActivate: [authGuard] },
 ];
