@@ -1,8 +1,16 @@
 const mongoose = require('mongoose');
 
+const dificultadSchema = new mongoose.Schema({
+  tipo: { type: String, required: true },
+  estrategia: { type: mongoose.Schema.Types.Mixed },
+  nota: { type: String, default: '' },
+  pasoId: { type: mongoose.Schema.Types.ObjectId, default: null }
+}, { timestamps: true });
+
 const pasoSchema = new mongoose.Schema({
   texto: { type: String, required: true, trim: true },
   completado: { type: Boolean, default: false },
+  
 });
 
 const sesionSchema = new mongoose.Schema(
@@ -16,6 +24,7 @@ const sesionSchema = new mongoose.Schema(
       intervaloComprobacion: { type: Number, default: 25 },
     },
     pasos: [pasoSchema],
+    dificultades: [dificultadSchema],
   },
   { timestamps: true }
 );
