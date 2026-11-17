@@ -40,7 +40,15 @@ router.post('/', async (req, res) => {
     enviarError(res, 500, 'ERROR_SERVIDOR', 'Error en el servidor');
   }
 });
-
+// Listar las sesiones del usuario, de la más reciente a la más antigua
+router.get('/', async (req, res) => {
+  try {
+    const sesiones = await Sesion.find({ usuario: req.usuario._id }).sort({ createdAt: -1 }).limit(50);
+    res.json(sesiones);
+  } catch (e) {
+    enviarError(res, 500, 'ERROR_SERVIDOR', 'Error en el servidor');
+  }
+});
 // Ver objetivo, pasos y avance (RF-03)
 router.get('/:id', async (req, res) => {
   try {

@@ -2,32 +2,92 @@
   @if (sesion) {
     <h1>{{ sesion.objetivo }}</h1>
     <p>{{ hechos }} de {{ sesion.pasos.length }} pasos completados</p>
-    <div class="barra"><div [style.width.%]="porcentaje"></div></div>
-    @if (siguiente) {
-      <section class="siguiente">
-        <small>Siguiente paso</small>
-        <strong>{{ siguiente.texto }}</strong>
-        <button type="button" (click)="marcar(siguiente)">Marcar hecho</button>
-      </section>
-    } @else if (sesion.pasos.length > 0) {
-      <p>Has completado todos los pasos.</p>
+        <div class="barra">
+      <div [style.width.%]="porcentaje"></div>
+      @for (m of marcas; track $index) {
+        <span class="marca" [style.left.%]="m.izq" [title]="'Dificultad: ' + m.nombre"></span>
+      }
+    </div>
+    @if (marcas.length) {
+      <p class="leyenda"><span class="marca-leyenda"></span> Dificultad en un paso</p>
     }
 
-    <ul class="pasos">
-      @for (p of sesion.pasos; track p._id) {
-        <li [class.hecho]="p.completado">
-          <label>
-            <input type="checkbox" [checked]="p.completado" (change)="marcar(p)" />
-            {{ p.texto }}
-          </label>
-        </li>
+    @if (fase === 'normal') {
+      @if (siguiente) {
+        <section class="siguiente">
+          <small>Siguiente paso</small>
+          <strong>{{ siguiente.texto }}</strong>
+          <button type="button" (click)="marcar(siguiente)">Marcar hecho</button>
+        </section>
+        <button type="button" class="ayuda" (click)="pedirAyuda()">Me cuesta continuar</button>
+      } @else if (sesion.pasos.length > 0) {
+        <p>Has completado todos los pasos.</p>
       }
-    </ul>
 
-    <div class="fila">
-      <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Añadir un paso" />
-      <button type="button" (click)="anadir()">Añadir</button>
-    </div>
+      <ul class="pasos">
+        @for (p of sesion.pasos; track p._id) {
+          <li [class.hecho]="p.completado">
+            <label>
+              <input type="checkbox" [checked]="p.completado" (change)="marcar(p)" />
+              {{ p.texto }}
+            </label>
+          </li>
+        }
+      </ul>
+
+      <div class="fila">
+        <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Añadir un paso" />
+        <button type="button" (click)="anadir()">Añadir</button>
+      </div>
+    }
+
+      @if (fase === 'eligiendo') {
+        <section class="eleccion">
+          <h2>¿Qué te pasa?</h2>
+          <p>Elige lo que más se parezca. Es un momento, luego sigues.</p>
+          <div class="tipos">
+            @for (t of tipos; track t.id) {
+              <button type="button" class="tipo" (click)="elegir(t.id)">
+                <span [class]="'icono ' + t.color">{{ t.icono }}</span>
+                <span class="texto">
+                  <strong>{{ t.nombre }}</strong>
+                  <small>{{ t.desc }}</small>
+                </span>
+                <span class="flecha">›</span>
+              </button>
+            }
+          </div>
+          <button type="button" class="volver" (click)="volver()">Volver a la tarea</button>
+        </section>
+      }
+    @if (fase === 'estrategia' && estrategia) {
+      <section class="panel-ayuda">
+        <small class="etiqueta">PRUEBA ESTO</small>
+        <h2>{{ estrategia.titulo }}</h2>
+        @if (estrategia.pregunta) {
+          <p>{{ estrategia.pregunta }}</p>
+        }
+        @if (estrategia.pasos) {
+          <ul class="lista-guiada">
+            @for (p of estrategia.pasos; track $index) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+        }
+        <button type="button" (click)="volver()">Vale, lo intento</button>
+      </section>
+    }
+
+    @if (fase === 'agotadas') {
+      <section class="panel-ayuda">
+        <h2>Ya has probado todo lo que tengo para esto</h2>
+        <p>
+          Distraerte varias veces seguidas suele ser una señal de que toca descansar. Parar y
+          retomar más tarde es una buena opción.
+        </p>
+        <button type="button" class="secundario" (click)="volver()">Volver a la sesión</button>
+      </section>
+    }
   }
   @if (error) {
     <p class="error">{{ error }}</p>

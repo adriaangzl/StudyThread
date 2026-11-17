@@ -6,7 +6,10 @@ const API = 'http://localhost:3000/api/sesiones';
 @Injectable({ providedIn: 'root' })
 export class SesionService {
   constructor(private http: HttpClient) {}
-
+  
+  listar() {
+    return this.http.get<any[]>(API);
+  }
   crear(objetivo: string, pasos: string[]) {
     return this.http.post<any>(API, { objetivo, pasos });
   }
@@ -18,5 +21,14 @@ export class SesionService {
   }
   marcarPaso(id: string, pasoId: string, completado: boolean) {
     return this.http.put<any>(`${API}/${id}/pasos/${pasoId}`, { completado });
+  }
+
+  // Pedir ayuda: registra la dificultad y devuelve la estrategia propuesta
+  registrarDificultad(id: string, tipo: string) {
+    return this.http.post<any>(`${API}/${id}/dificultades`, { tipo });
+  }
+  // Guardar lo que escribe el estudiante en una dificultad (se usa más adelante)
+  guardarNota(id: string, difId: string, nota: string) {
+    return this.http.put<any>(`${API}/${id}/dificultades/${difId}`, { nota });
   }
 }

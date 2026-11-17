@@ -1,5 +1,77 @@
-<main class="pagina">
-  <h1>Bienvenido</h1>
-  <p>¿Qué quieres conseguir hoy?</p>
-  <a routerLink="/preparar" class="boton-grande">Empezar sesión</a>
+<main class="inicio">
+  <header class="saludo">
+    <h1>Hola</h1>
+    <p>¿Qué quieres conseguir hoy?</p>
+  </header>
+
+  <div class="inicio-grid">
+    <div class="columna">
+      <section class="hero">
+        <h2>Nueva sesión</h2>
+        <p>Define un objetivo y divídelo en pasos pequeños.</p>
+        <a routerLink="/preparar" class="boton-claro">Empezar sesión →</a>
+      </section>
+
+      @if (enCurso) {
+        <section class="tarjeta-i">
+          <div class="cabecera-i">
+            <h3>Continuar donde lo dejaste</h3>
+            <span [class]="'estado ' + clase(enCurso)">{{ enCurso.estado }}</span>
+          </div>
+          <strong>{{ enCurso.objetivo }}</strong>
+          <p>{{ hechos(enCurso) }} de {{ enCurso.pasos.length }} pasos completados</p>
+          <a [routerLink]="['/sesion', enCurso._id]" class="enlace-i">Continuar sesión →</a>
+        </section>
+      }
+    </div>
+
+    @if (ultima) {
+      <aside class="tarjeta-i">
+        <small class="etiqueta">ÚLTIMA SESIÓN</small>
+        <strong>{{ ultima.objetivo }}</strong>
+        <p>{{ ultima.createdAt | date: 'dd/MM/yyyy' }} · {{ ultima.estado }}</p>
+        <div class="stats">
+          <div><b>{{ hechos(ultima) }}/{{ ultima.pasos.length }}</b><span>pasos</span></div>
+          <div><b class="ambar">{{ numDificultades(ultima) }}</b><span>difíc.</span></div>
+        </div>
+        <a [routerLink]="['/sesion', ultima._id]" class="enlace-i">Abrir sesión →</a>
+      </aside>
+    }
+  </div>
+
+  <section class="historial">
+    <h2>Sesiones anteriores</h2>
+    <div class="filtros">
+      @for (f of filtros; track f.id) {
+        <button type="button" class="filtro" [class.activo]="filtro === f.id" (click)="filtro = f.id">
+          {{ f.nombre }}
+        </button>
+      }
+    </div>
+
+    @if (cargando) {
+      <p>Cargando…</p>
+    } @else if (lista.length === 0) {
+      <p>No hay sesiones que mostrar.</p>
+    }
+
+    @for (s of lista; track s._id) {
+      <a [routerLink]="['/sesion', s._id]" class="item">
+        <div class="fecha">{{ s.createdAt | date: 'dd/MM' }}</div>
+        <div class="info">
+          <strong>{{ s.objetivo }}</strong>
+          <span>{{ hechos(s) }}/{{ s.pasos.length }} pasos ·
+            {{ numDificultades(s) ? numDificultades(s) + ' dificultades' : 'sin dificultades' }}</span>
+          @if (tiposDe(s).length) {
+            <div class="chips">
+              @for (t of tiposDe(s); track t) { <span class="chip">{{ nombresTipo[t] }}</span> }
+            </div>
+          }
+        </div>
+        <span [class]="'estado ' + clase(s)">{{ s.estado }}</span>
+      </a>
+    }
+  </section>
+
+  @if (error) { <p class="error">{{ error }}</p> }
 </main>
