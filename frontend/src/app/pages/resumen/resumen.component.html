@@ -1,0 +1,61 @@
+<main class="resumen">
+  @if (sesion) {
+    <header class="resumen-cab">
+      <h1>Buen trabajo</h1>
+      <p>Resumen de la sesión: {{ sesion.objetivo }}</p>
+    </header>
+
+    <div class="stats3">
+      <div class="stat principal">
+        <b>{{ hechos }} de {{ sesion.pasos.length }}</b>
+        <span>pasos completados</span>
+      </div>
+      <div class="stat verde">
+        <b>{{ minutos }} min</b>
+        <span>de sesión</span>
+      </div>
+      <div class="stat ambar">
+        <b>{{ sesion.dificultades.length }}</b>
+        <span>dificultades</span>
+      </div>
+    </div>
+
+    <div class="resumen-grid">
+      <section class="tarjeta-i">
+        <small class="etiqueta">DIFICULTADES</small>
+        @if (sesion.dificultades.length === 0) {
+          <p>No tuviste ninguna dificultad en esta sesión.</p>
+        }
+        @for (d of sesion.dificultades; track d._id) {
+          <div class="dif">
+            <span [class]="'icono ' + tipos[d.tipo].color">{{ tipos[d.tipo].icono }}</span>
+            <div class="dif-texto">
+              <strong>{{ tipos[d.tipo].nombre }}</strong>
+              <span>{{ resultado(d) }}</span>
+            </div>
+          </div>
+        }
+      </section>
+
+      <aside class="tarjeta-i">
+        <small class="etiqueta">PARA LA PRÓXIMA VEZ</small>
+        @if (proxima) {
+          <div class="proxima">
+            <span>Empezar con</span>
+            <strong>{{ proxima }}</strong>
+          </div>
+          @if (sesion.nota?.donde) {
+            <p>Lo dejaste en: {{ sesion.nota.donde }}</p>
+          }
+        } @else {
+          <div class="proxima"><strong>¡Has completado todos los pasos!</strong></div>
+        }
+        @if (sesion.estado === 'interrumpida') {
+          <a [routerLink]="['/sesion', sesion._id]" class="enlace-i">Retomar sesión →</a>
+        }
+        <a routerLink="/inicio" class="boton-grande">Cerrar resumen</a>
+      </aside>
+    </div>
+  }
+  @if (error) { <p class="error">{{ error }}</p> }
+</main>

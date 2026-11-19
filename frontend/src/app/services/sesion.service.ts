@@ -31,4 +31,14 @@ export class SesionService {
   guardarNota(id: string, difId: string, nota: string) {
     return this.http.put<any>(`${API}/${id}/dificultades/${difId}`, { nota });
   }
+    // Guardar si la estrategia ayudó o no
+  guardarValoracion(id: string, difId: string, valoracion: string) {
+    return this.http.put<any>(`${API}/${id}/dificultades/${difId}`, { valoracion });
+  }
+    cambiarEstado(id: string, estado: string, motivo?: string, nota?: { donde: string; alVolver: string }) {
+    return this.http.put<any>(`${API}/${id}/estado`, { estado, motivo, nota });
+  }
+  dividirPaso(id: string, partes: string[]) {
+    return this.http.post<any>(`${API}/${id}/pasos/dividir`, { partes });
+  }
 }

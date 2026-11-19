@@ -12,21 +12,6 @@ export class InicioComponent implements OnInit {
   sesiones: any[] = [];
   cargando = true;
   error = '';
-  filtro = 'todas';
-
-  filtros = [
-    { id: 'todas', nombre: 'Todas' },
-    { id: 'en curso', nombre: 'En curso' },
-    { id: 'terminada', nombre: 'Terminadas' },
-    { id: 'interrumpida', nombre: 'Interrumpidas' },
-    { id: 'distraccion', nombre: 'Con distracciones' },
-  ];
-  nombresTipo: Record<string, string> = {
-    distraccion: 'Distracción',
-    'no-entiendo': 'No lo entiendo',
-    cansancio: 'Cansancio',
-    bloqueo: 'Bloqueo',
-  };
 
   constructor(private servicio: SesionService) {}
 
@@ -37,7 +22,7 @@ export class InicioComponent implements OnInit {
     });
   }
 
-  // Sesión que se puede continuar (la más reciente sin terminar)
+  // Sesión que se puede continuar o retomar (la más reciente sin terminar)
   get enCurso() {
     return this.sesiones.find((s) => s.estado === 'en curso' || s.estado === 'interrumpida');
   }
@@ -45,18 +30,8 @@ export class InicioComponent implements OnInit {
   get ultima() {
     return this.sesiones.find((s) => s !== this.enCurso);
   }
-  get lista() {
-    if (this.filtro === 'todas') return this.sesiones;
-    if (this.filtro === 'distraccion') {
-      return this.sesiones.filter((s) => (s.dificultades || []).some((d: any) => d.tipo === 'distraccion'));
-    }
-    return this.sesiones.filter((s) => s.estado === this.filtro);
-  }
 
   hechos(s: any) { return s.pasos.filter((p: any) => p.completado).length; }
   numDificultades(s: any) { return (s.dificultades || []).length; }
-  tiposDe(s: any): string[] {
-    return [...new Set<string>((s.dificultades || []).map((d: any) => d.tipo))];
-  }
   clase(s: any) { return s.estado.replace(' ', '-'); }
 }

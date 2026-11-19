@@ -1,30 +1,46 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SesionService } from '../../services/sesion.service';
 
 @Component({
   selector: 'app-sesion',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './sesion.component.html',
 })
-export class SesionComponent implements OnInit {
+export class SesionComponent implements OnInit, OnDestroy {
   sesion: any = null;
   nuevoPaso = '';
   error = '';
 
-  // Ayuda ante dificultades (RF-05, RF-07)
+  // Tipos de dificultad que ve el estudiante en «¿Qué te pasa?»
   tipos = [
     { id: 'distraccion', nombre: 'Me he distraído', desc: 'Móvil, ruido, pensamientos…', icono: '!', color: 'ambar' },
     { id: 'no-entiendo', nombre: 'No lo entiendo', desc: 'No sé cómo seguir con esto', icono: '?', color: 'violeta' },
     { id: 'cansancio', nombre: 'Estoy cansado/a', desc: 'Me cuesta mantener la energía', icono: 'z', color: 'turquesa' },
     { id: 'bloqueo', nombre: 'Estoy bloqueado/a', desc: 'No sé por dónde empezar', icono: 'II', color: 'gris' },
   ];
-  fase: 'normal' | 'eligiendo' | 'estrategia' | 'agotadas' = 'normal';
+
+  // Estado de la pantalla
+  fase: 'normal' | 'eligiendo' | 'estrategia' | 'agotadas' | 'nota' = 'normal';
   estrategia: any = null;
   dificultad: any = null;
+  pendiente: any = null; // estrategia probada pendiente de valorar
+  ultimoTipo = '';
+  motivoCierre = 'voluntaria';
+  nota = { donde: '', alVolver: '' };
 
-  constructor(private ruta: ActivatedRoute, private servicio: SesionService) {}
+  // Reloj 
+  texto = '';
+  partes = ['', '', ''];
+  segundos = 0;
+  private reloj: any;
+
+  constructor(
+    private ruta: ActivatedRoute,
+    private servicio: SesionService,
+    private router: Router
+  ) {}
 
   ngOnInit() {
     const id = this.ruta.snapshot.paramMap.get('id')!;
@@ -34,18 +50,24 @@ export class SesionComponent implements OnInit {
     });
   }
 
+  // --- Datos derivados de la sesión ---
   get hechos() {
     return this.sesion.pasos.filter((p: any) => p.completado).length;
   }
   get porcentaje() {
     return this.sesion.pasos.length ? (this.hechos / this.sesion.pasos.length) * 100 : 0;
   }
-
   get siguiente() {
     return this.sesion.pasos.find((p: any) => !p.completado);
   }
+  get abierta() {
+    return this.sesion.estado === 'en curso';
+  }
+  get todosHechos() {
+    return this.sesion.pasos.length > 0 && this.hechos === this.sesion.pasos.length;
+  }
 
-    // Puntos de la barra: uno por dificultad, colocado en el tramo de su paso
+  // Puntos de la barra: uno por dificultad, colocado en el tramo de su paso
   get marcas(): { izq: number; nombre: string }[] {
     const pasos = this.sesion?.pasos || [];
     const total = pasos.length;
@@ -64,6 +86,7 @@ export class SesionComponent implements OnInit {
     return this.tipos.find((t) => t.id === id)?.nombre || id;
   }
 
+  // --- Pasos ---
   marcar(paso: any) {
     this.servicio.marcarPaso(this.sesion._id, paso._id, !paso.completado).subscribe({
       next: (s) => (this.sesion = s),
@@ -83,13 +106,15 @@ export class SesionComponent implements OnInit {
     });
   }
 
-  // --- Ayuda ---
+  // --- Ayuda ante dificultades ---
   pedirAyuda() {
     this.error = '';
+    this.pendiente = null;
     this.fase = 'eligiendo';
   }
 
   elegir(tipo: string) {
+    this.ultimoTipo = tipo;
     this.servicio.registrarDificultad(this.sesion._id, tipo).subscribe({
       next: (d) => {
         if (d.agotadas) {
@@ -105,9 +130,120 @@ export class SesionComponent implements OnInit {
     });
   }
 
+  // «Voy a probarlo»: vuelve a la sesión y pregunta después si ayudó
+  probar() {
+    this.pendiente = this.dificultad;
+    this.fase = 'normal';
+    this.estrategia = null;
+  }
+
+  valorar(valoracion: 'ayudo' | 'no-ayudo') {
+    const d = this.pendiente;
+    if (!d) return;
+    this.servicio.guardarValoracion(this.sesion._id, d._id, valoracion).subscribe({
+      next: () => {
+        d.valoracion = valoracion;
+        this.pendiente = null;
+        if (valoracion === 'no-ayudo') this.elegir(d.tipo); // propone la siguiente estrategia
+      },
+      error: () => (this.error = 'No se pudo guardar tu respuesta'),
+    });
+  }
+
   volver() {
     this.fase = 'normal';
     this.estrategia = null;
     this.dificultad = null;
+  }
+
+  // --- Cierre de la sesión ---
+  // Abre el panel «Nota para volver»
+  parar(motivo = 'voluntaria') {
+    this.motivoCierre = motivo;
+    this.nota = { donde: '', alVolver: '' };
+    this.fase = 'nota';
+  }
+
+  // «Interrumpir la sesión» desde la tarjeta de valoración
+  interrumpirDesdeValoracion() {
+    const d = this.pendiente;
+    if (d) {
+      this.servicio.guardarValoracion(this.sesion._id, d._id, 'interrumpio').subscribe();
+      d.valoracion = 'interrumpio';
+      this.pendiente = null;
+    }
+    this.parar('voluntaria');
+  }
+
+  cerrarPorAgotadas() {
+    this.parar('sin-estrategias-' + this.ultimoTipo);
+  }
+
+  guardarNotaYCerrar() {
+    this.servicio.cambiarEstado(this.sesion._id, 'interrumpida', this.motivoCierre, this.nota).subscribe({
+      next: () => this.irAlResumen(),
+      error: (e) => (this.error = e.error?.error?.mensaje || 'No se pudo guardar la nota'),
+    });
+  }
+
+  terminar() {
+    this.servicio.cambiarEstado(this.sesion._id, 'terminada', 'completada').subscribe({
+      next: () => this.irAlResumen(),
+      error: (e) => (this.error = e.error?.error?.mensaje || 'No se pudo terminar la sesión'),
+    });
+  }
+
+  reanudar() {
+    this.servicio.cambiarEstado(this.sesion._id, 'en curso').subscribe({
+      next: (s) => {
+        this.sesion = s;
+        this.fase = 'normal';
+      },
+      error: () => (this.error = 'No se pudo reanudar la sesión'),
+    });
+  }
+    get relojTexto() {
+    return Math.floor(this.segundos / 60) + ':' + String(this.segundos % 60).padStart(2, '0');
+  }
+
+  iniciarPausa() {
+    this.segundos = (this.estrategia?.minutos || 5) * 60;
+    clearInterval(this.reloj);
+    this.reloj = setInterval(() => {
+      if (--this.segundos <= 0) clearInterval(this.reloj);
+    }, 1000);
+  }
+
+  // «Voy a probarlo»: ejecuta la acción de la estrategia y vuelve a la sesión
+  confirmar() {
+    const e = this.estrategia;
+    if (e?.accion === 'escribir' && this.texto.trim() && this.dificultad) {
+      const nota = this.texto.trim();
+      this.dificultad.nota = nota;
+      this.servicio.guardarNota(this.sesion._id, this.dificultad._id, nota).subscribe();
+    }
+    if (e?.accion === 'dividir') {
+      const partes = this.partes.map((p) => p.trim()).filter(Boolean);
+      if (partes.length) {
+        this.servicio.dividirPaso(this.sesion._id, partes).subscribe({
+          next: (s) => (this.sesion = s),
+          error: () => (this.error = 'No se pudo dividir el paso'),
+        });
+      }
+    }
+    clearInterval(this.reloj);
+    this.segundos = 0;
+    this.texto = '';
+    this.partes = ['', '', ''];
+    this.probar();
+  }
+
+  ngOnDestroy() {
+    clearInterval(this.reloj);
+  }
+
+
+  private irAlResumen() {
+    this.router.navigate(['/resumen', this.sesion._id]);
   }
 }

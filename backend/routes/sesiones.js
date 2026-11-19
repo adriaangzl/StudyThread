@@ -125,13 +125,19 @@ router.post('/:id/dificultades', async (req, res) => {
 });
 
 // Guardar lo que escribe el estudiante en una dificultad
+const VALORACIONES = ['ayudo', 'no-ayudo', 'interrumpio'];
 router.put('/:id/dificultades/:difId', async (req, res) => {
   try {
+    const { nota, valoracion } = req.body || {};
+    if (valoracion !== undefined && !VALORACIONES.includes(valoracion)) {
+      return enviarError(res, 400, 'VALORACION_INVALIDA', 'Valoración no válida');
+    }
     const sesion = await buscarSesion(req);
     if (!sesion) return enviarError(res, 404, 'SESION_NO_ENCONTRADA', 'La sesión no existe');
     const dif = sesion.dificultades.id(req.params.difId);
     if (!dif) return enviarError(res, 404, 'DIFICULTAD_NO_ENCONTRADA', 'La dificultad no existe');
-    dif.nota = String(req.body.nota || '').slice(0, 500);
+    if (typeof nota === 'string') dif.nota = nota.slice(0, 500);
+    if (valoracion !== undefined) dif.valoracion = valoracion;
     await sesion.save();
     res.json(dif);
   } catch (e) {
@@ -139,4 +145,65 @@ router.put('/:id/dificultades/:difId', async (req, res) => {
   }
 });
 
+const ESTADOS = ['en curso', 'terminada', 'interrumpida'];
+
+// Cambiar el estado: terminar, interrumpir (con nota para volver) o reanudar
+router.put('/:id/estado', async (req, res) => {
+  try {
+    const { estado, motivo, nota } = req.body || {};
+    if (!ESTADOS.includes(estado)) {
+      return enviarError(res, 400, 'ESTADO_INVALIDO', 'Estado no válido');
+    }
+    const sesion = await buscarSesion(req);
+    if (!sesion) return enviarError(res, 404, 'SESION_NO_ENCONTRADA', 'La sesión no existe');
+    if (sesion.estado === 'terminada') {
+      return enviarError(res, 409, 'SESION_CERRADA', 'La sesión ya está terminada');
+    }
+    if (estado === 'terminada' && (sesion.pasos.length === 0 || sesion.pasos.some((p) => !p.completado))) {
+      return enviarError(res, 400, 'PASOS_PENDIENTES', 'Quedan pasos sin completar');
+    }
+    sesion.estado = estado;
+    sesion.motivoCierre = estado === 'en curso' ? '' : String(motivo || '').slice(0, 100);
+    sesion.cerradaEn = estado === 'en curso' ? null : new Date();
+    if (estado === 'interrumpida' && nota) {
+      sesion.nota = {
+        donde: String(nota.donde || '').slice(0, 200),
+        alVolver: String(nota.alVolver || '').slice(0, 200),
+      };
+    }
+    await sesion.save();
+    res.json(sesion);
+  } catch (e) {
+    enviarError(res, 500, 'ERROR_SERVIDOR', 'Error en el servidor');
+  }
+});
+
+// Dividir el paso actual en partes más pequeñas (lo sustituye)
+router.post('/:id/pasos/dividir', async (req, res) => {
+  try {
+    const { partes } = req.body || {};
+    const textos = Array.isArray(partes)
+      ? partes.filter((p) => typeof p === 'string' && p.trim()).map((p) => p.trim().slice(0, 200))
+      : [];
+    if (textos.length < 1) {
+      return enviarError(res, 400, 'PARTES_VACIAS', 'Escribe al menos una parte');
+    }
+    const sesion = await buscarSesion(req);
+    if (!sesion) return enviarError(res, 404, 'SESION_NO_ENCONTRADA', 'La sesión no existe');
+
+    const idx = sesion.pasos.findIndex((p) => !p.completado);
+    if (idx < 0) return enviarError(res, 400, 'SIN_PASO_ACTUAL', 'No hay un paso pendiente que dividir');
+
+    const viejoId = String(sesion.pasos[idx]._id);
+    sesion.pasos.splice(idx, 1, ...textos.map((texto) => ({ texto })));
+    // Las dificultades que apuntaban al paso sustituido pasan a la primera parte
+    sesion.dificultades.forEach((d) => {
+      if (String(d.pasoId) === viejoId) d.pasoId = sesion.pasos[idx]._id;
+    });
+    await sesion.save();
+    res.json(sesion);
+  } catch (e) {
+    enviarError(res, 500, 'ERROR_SERVIDOR', 'Error en el servidor');
+  }
+});
 module.exports = router;

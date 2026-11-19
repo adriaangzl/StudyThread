@@ -2,7 +2,7 @@
   @if (sesion) {
     <h1>{{ sesion.objetivo }}</h1>
     <p>{{ hechos }} de {{ sesion.pasos.length }} pasos completados</p>
-        <div class="barra">
+    <div class="barra">
       <div [style.width.%]="porcentaje"></div>
       @for (m of marcas; track $index) {
         <span class="marca" [style.left.%]="m.izq" [title]="'Dificultad: ' + m.nombre"></span>
@@ -12,34 +12,70 @@
       <p class="leyenda"><span class="marca-leyenda"></span> Dificultad en un paso</p>
     }
 
-    @if (fase === 'normal') {
-      @if (siguiente) {
-        <section class="siguiente">
-          <small>Siguiente paso</small>
-          <strong>{{ siguiente.texto }}</strong>
-          <button type="button" (click)="marcar(siguiente)">Marcar hecho</button>
-        </section>
-        <button type="button" class="ayuda" (click)="pedirAyuda()">Me cuesta continuar</button>
-      } @else if (sesion.pasos.length > 0) {
-        <p>Has completado todos los pasos.</p>
-      }
-
-      <ul class="pasos">
-        @for (p of sesion.pasos; track p._id) {
-          <li [class.hecho]="p.completado">
-            <label>
-              <input type="checkbox" [checked]="p.completado" (change)="marcar(p)" />
-              {{ p.texto }}
-            </label>
-          </li>
+    @if (!abierta) {
+      <section class="panel-ayuda">
+        @if (sesion.estado === 'terminada') {
+          <h2>Sesión terminada</h2>
+          <p>Has completado todos los pasos. ¡Buen trabajo!</p>
+        } @else {
+          <h2>Sesión interrumpida</h2>
+          @if (sesion.nota?.donde || sesion.nota?.alVolver) {
+            <div class="nota-volver">
+              <p><strong>Dónde lo dejaste:</strong> {{ sesion.nota.donde }}</p>
+              <p><strong>Al volver:</strong> {{ sesion.nota.alVolver }}</p>
+            </div>
+          }
+          <button type="button" (click)="reanudar()">Reanudar sesión</button>
         }
-      </ul>
+        <a routerLink="/inicio" class="enlace-i">Volver al inicio →</a>
+      </section>
+    } @else {
 
-      <div class="fila">
-        <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Añadir un paso" />
-        <button type="button" (click)="anadir()">Añadir</button>
-      </div>
-    }
+      @if (fase === 'normal') {
+        @if (pendiente) {
+          <section class="valorar">
+            <div class="icono-q">?</div>
+            <h2>¿Te ha ayudado?</h2>
+            <p>Estrategia: {{ pendiente.estrategia.titulo }}</p>
+            <button type="button" class="ok" (click)="valorar('ayudo')">Sí, vuelvo a la tarea</button>
+            <button type="button" class="otra" (click)="valorar('no-ayudo')">No, probar otra estrategia</button>
+            <button type="button" class="volver" (click)="interrumpirDesdeValoracion()">Interrumpir la sesión</button>
+            <div class="pista">Parar también es una opción válida</div>
+          </section>
+        }
+
+        @if (siguiente) {
+          <section class="siguiente">
+            <small>Siguiente paso</small>
+            <strong>{{ siguiente.texto }}</strong>
+            <button type="button" (click)="marcar(siguiente)">Marcar hecho</button>
+          </section>
+          <button type="button" class="ayuda" (click)="pedirAyuda()">Me cuesta continuar</button>
+        } @else if (todosHechos) {
+          <section class="siguiente">
+            <strong>Has completado todos los pasos</strong>
+            <button type="button" class="ok" (click)="terminar()">Terminar sesión</button>
+          </section>
+        }
+
+        <ul class="pasos">
+          @for (p of sesion.pasos; track p._id) {
+            <li [class.hecho]="p.completado">
+              <label>
+                <input type="checkbox" [checked]="p.completado" (change)="marcar(p)" />
+                {{ p.texto }}
+              </label>
+            </li>
+          }
+        </ul>
+
+        <div class="fila">
+          <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Añadir un paso" />
+          <button type="button" (click)="anadir()">Añadir</button>
+        </div>
+
+        <button type="button" class="secundario" (click)="parar()">Parar por ahora</button>
+      }
 
       @if (fase === 'eligiendo') {
         <section class="eleccion">
@@ -60,33 +96,82 @@
           <button type="button" class="volver" (click)="volver()">Volver a la tarea</button>
         </section>
       }
-    @if (fase === 'estrategia' && estrategia) {
-      <section class="panel-ayuda">
-        <small class="etiqueta">PRUEBA ESTO</small>
-        <h2>{{ estrategia.titulo }}</h2>
-        @if (estrategia.pregunta) {
-          <p>{{ estrategia.pregunta }}</p>
-        }
-        @if (estrategia.pasos) {
-          <ul class="lista-guiada">
-            @for (p of estrategia.pasos; track $index) {
-              <li>{{ p }}</li>
-            }
-          </ul>
-        }
-        <button type="button" (click)="volver()">Vale, lo intento</button>
-      </section>
-    }
 
-    @if (fase === 'agotadas') {
-      <section class="panel-ayuda">
-        <h2>Ya has probado todo lo que tengo para esto</h2>
-        <p>
-          Distraerte varias veces seguidas suele ser una señal de que toca descansar. Parar y
-          retomar más tarde es una buena opción.
-        </p>
-        <button type="button" class="secundario" (click)="volver()">Volver a la sesión</button>
-      </section>
+       @if (fase === 'estrategia' && estrategia) {
+        <section class="panel-ayuda">
+          <small class="etiqueta">PRUEBA ESTO</small>
+          <h2>{{ estrategia.titulo }}</h2>
+
+          @switch (estrategia.accion) {
+            @case ('lista') {
+              <ul class="lista-guiada">
+                @for (p of estrategia.pasos; track $index) {
+                  <li><label class="chequeo"><input type="checkbox" /> {{ p }}</label></li>
+                }
+              </ul>
+            }
+            @case ('temporizador') {
+              <ul class="lista-guiada">
+                @for (p of estrategia.pasos; track $index) { <li>{{ p }}</li> }
+              </ul>
+              @if (segundos > 0) {
+                <p class="reloj">{{ relojTexto }}</p>
+              } @else {
+                <button type="button" class="otra" (click)="iniciarPausa()">Empezar {{ estrategia.minutos }} min</button>
+              }
+            }
+            @case ('escribir') {
+              <p>{{ estrategia.pregunta }}</p>
+              <textarea [(ngModel)]="texto" rows="3" maxlength="500"></textarea>
+            }
+            @case ('dividir') {
+              <p>{{ estrategia.pregunta }}</p>
+              @for (p of partes; track $index) {
+                <input type="text" [value]="partes[$index]" (input)="partes[$index] = $any($event.target).value" placeholder="Parte {{ $index + 1 }}" />
+              }
+            }
+          }
+
+          <div class="fila-botones">
+            <button type="button" (click)="confirmar()">Continuar</button>
+            <button type="button" class="volver" (click)="parar()">Prefiero parar la sesión</button>
+          </div>
+        </section>
+      }
+
+      @if (fase === 'agotadas') {
+        <section class="panel-ayuda">
+          <h2>Ya has probado todo lo que tengo para esto</h2>
+          <p>Repetir lo mismo no suele servir. Lo mejor es cerrar la sesión por ahora y retomarla más tarde: no se pierde nada.</p>
+          <div class="fila-botones">
+            <button type="button" (click)="cerrarPorAgotadas()">Cerrar sesión por ahora</button>
+            <button type="button" class="volver" (click)="volver()">Seguir intentándolo</button>
+          </div>
+        </section>
+      }
+
+      @if (fase === 'nota') {
+        <section class="panel-ayuda">
+          <div class="cabecera-nota">
+            <span class="icono turquesa">✎</span>
+            <div>
+              <h2>Nota para volver</h2>
+              <p>Para retomarlo sin perderte</p>
+            </div>
+          </div>
+          <label>¿Dónde lo dejas?
+            <input [(ngModel)]="nota.donde" maxlength="200" placeholder="Ej: terminé el ejercicio 1" />
+          </label>
+          <label>¿Qué harás al volver?
+            <input [(ngModel)]="nota.alVolver" maxlength="200" placeholder="Ej: empezar el ejercicio 2" />
+          </label>
+          <p>Solo dos campos. Escríbelo breve.</p>
+          <div class="fila-botones">
+            <button type="button" (click)="guardarNotaYCerrar()">Guardar e interrumpir</button>
+            <button type="button" class="volver" (click)="volver()">Cancelar</button>
+          </div>
+        </section>
+      }
     }
   }
   @if (error) {
