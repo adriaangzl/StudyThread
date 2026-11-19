@@ -97,12 +97,16 @@
         </section>
       }
 
-       @if (fase === 'estrategia' && estrategia) {
+      @if (fase === 'estrategia' && estrategia) {
         <section class="panel-ayuda">
-          <small class="etiqueta">PRUEBA ESTO</small>
+          <small class="etiqueta">{{ estrategia.accion === 'plan' ? 'TU PLAN' : 'PRUEBA ESTO' }}</small>
           <h2>{{ estrategia.titulo }}</h2>
 
           @switch (estrategia.accion) {
+            @case ('plan') {
+              <p class="plan-texto">«{{ estrategia.texto }}»</p>
+              <p>Lo decidiste tú antes de empezar. Hazlo ahora y vuelve.</p>
+            }
             @case ('lista') {
               <ul class="lista-guiada">
                 @for (p of estrategia.pasos; track $index) {
@@ -133,7 +137,7 @@
           }
 
           <div class="fila-botones">
-            <button type="button" (click)="confirmar()">Continuar</button>
+            <button type="button" (click)="confirmar()" [disabled]="!puedeConfirmar">Continuar</button>
             <button type="button" class="volver" (click)="parar()">Prefiero parar la sesión</button>
           </div>
         </section>

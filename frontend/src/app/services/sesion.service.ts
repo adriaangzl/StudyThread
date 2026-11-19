@@ -10,8 +10,8 @@ export class SesionService {
   listar() {
     return this.http.get<any[]>(API);
   }
-  crear(objetivo: string, pasos: string[]) {
-    return this.http.post<any>(API, { objetivo, pasos });
+  crear(objetivo: string, pasos: string[], planDistraccion?: string) {
+    return this.http.post<any>(API, { objetivo, pasos, planDistraccion });
   }
   obtener(id: string) {
     return this.http.get<any>(`${API}/${id}`);

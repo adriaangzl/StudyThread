@@ -49,7 +49,13 @@ export class SesionComponent implements OnInit, OnDestroy {
       error: () => (this.error = 'No se pudo cargar la sesión'),
     });
   }
-
+    get puedeConfirmar() {
+    switch (this.estrategia?.accion) {
+      case 'escribir': return !!this.texto.trim();
+      case 'dividir': return this.partes.some((p) => p.trim());
+      default: return true;
+    }
+  }
   // --- Datos derivados de la sesión ---
   get hechos() {
     return this.sesion.pasos.filter((p: any) => p.completado).length;

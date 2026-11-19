@@ -1,0 +1,31 @@
+<main class="pagina">
+  <h1>Ajustes</h1>
+  <p>Decide cómo quieres que te ayude StudyThread. Puedes cambiarlo cuando quieras.</p>
+
+  <section class="panel-ayuda">
+    <h2>Si me distraigo, voy a…</h2>
+    <p>Decídelo ahora, con la cabeza fría. Te lo recordaremos cuando indiques que te has distraído.</p>
+    <textarea [(ngModel)]="plan" (ngModelChange)="guardado = false" rows="2" maxlength="200"
+      placeholder="Escribe tu plan o elige una sugerencia"></textarea>
+    <div class="fila-botones">
+      @for (s of sugerencias; track s) {
+        <button type="button" class="filtro" (click)="usar(s)">{{ s }}</button>
+      }
+    </div>
+  </section>
+
+  <section class="panel-ayuda">
+    <h2>Comprobación durante la sesión</h2>
+    <p>Cada cierto tiempo te preguntaremos, sin interrumpirte, si sigues centrado en tu objetivo.</p>
+    <select [(ngModel)]="intervalo" (ngModelChange)="guardado = false">
+      @for (o of intervalos; track o.valor) {
+        <option [ngValue]="o.valor">{{ o.texto }}</option>
+      }
+    </select>
+  </section>
+
+  @if (error) { <p class="error">{{ error }}</p> }
+  @if (guardado) { <p class="enlace">Ajustes guardados ✓</p> }
+
+  <button type="button" (click)="guardar()">Guardar ajustes</button>
+</main>

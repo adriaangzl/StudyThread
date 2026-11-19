@@ -19,5 +19,10 @@
   @if (error) {
     <p class="error">{{ error }}</p>
   }
+  <label>
+    Si me distraigo, voy a…
+    <input type="text" [(ngModel)]="plan" name="plan" maxlength="200" placeholder="Opcional" />
+  </label>
+  <p>Viene de tus Ajustes. Aquí puedes cambiarlo solo para esta sesión.</p>
   <button type="button" (click)="empezar()" [disabled]="cargando">Empezar sesión</button>
 </main>

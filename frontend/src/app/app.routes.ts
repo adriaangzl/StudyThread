@@ -7,6 +7,7 @@ import { SesionComponent } from './pages/sesion/sesion.component';
 import { PrepararComponent } from './pages/preparar/preparar.component';
 import { ResumenComponent } from './pages/resumen/resumen.component';
 import { HistorialComponent } from './pages/historial/historial.component';
+import { AjustesComponent } from './pages/ajustes/ajustes.component';
 
 
 export const routes: Routes = [
@@ -18,4 +19,5 @@ export const routes: Routes = [
   { path: 'sesion/:id', component: SesionComponent, canActivate: [authGuard] },
   { path: 'resumen/:id', component: ResumenComponent, canActivate: [authGuard] },
   { path: 'historial', component: HistorialComponent, canActivate: [authGuard] },
+  { path: 'ajustes', component: AjustesComponent, canActivate: [authGuard] },
 ];

@@ -19,19 +19,24 @@ const buscarSesion = (req) => {
 // Crear sesión con objetivo y, opcionalmente, pasos (RF-01, RF-02)
 router.post('/', async (req, res) => {
   try {
-    const { objetivo, pasos } = req.body;
+    const { objetivo, pasos, planDistraccion } = req.body || {};
     if (typeof objetivo !== 'string' || !objetivo.trim()) {
       return enviarError(res, 400, 'OBJETIVO_OBLIGATORIO', 'El objetivo es obligatorio');
     }
     const lista = Array.isArray(pasos)
       ? pasos.filter((p) => typeof p === 'string' && p.trim()).map((p) => ({ texto: p }))
       : [];
+    // El plan de esta sesión sale del formulario; si no llega, el de los ajustes del usuario (RF-06)
+    const plan =
+      typeof planDistraccion === 'string'
+        ? planDistraccion.trim().slice(0, 200)
+        : req.usuario.ajustes.planDistraccion;
     const sesion = await Sesion.create({
       usuario: req.usuario._id,
       objetivo,
       pasos: lista,
       ajustes: {
-        planDistraccion: req.usuario.ajustes.planDistraccion,
+        planDistraccion: plan,
         intervaloComprobacion: req.usuario.ajustes.intervaloComprobacion,
       },
     });
@@ -96,10 +101,10 @@ router.put('/:id/pasos/:pasoId', async (req, res) => {
   }
 });
 
-// Pedir ayuda: registrar una dificultad y proponer una estrategia (RF-05, RF-07)
+// Pedir ayuda: registrar una dificultad y proponer una estrategia (RF-05, RF-06, RF-07)
 router.post('/:id/dificultades', async (req, res) => {
   try {
-    const { tipo } = req.body;
+    const { tipo } = req.body || {};
     if (!TIPOS.includes(tipo)) {
       return enviarError(res, 400, 'TIPO_INVALIDO', 'Tipo de dificultad no válido');
     }
@@ -110,7 +115,18 @@ router.post('/:id/dificultades', async (req, res) => {
     const textoPaso = actual ? actual.texto : sesion.objetivo;
     const delTipo = sesion.dificultades.filter((d) => d.tipo === tipo);
     const usadas = delTipo.map((d) => d.estrategia && d.estrategia.id).filter(Boolean);
-    const estrategia = elegirEstrategia(tipo, usadas, textoPaso, delTipo.length + 1);
+
+    // Ante una distracción, lo primero es el plan que el propio estudiante decidió (RF-06).
+    // Solo se muestra la primera vez de cada sesión.
+    const plan = String((sesion.ajustes && sesion.ajustes.planDistraccion) || '').trim();
+    let estrategia;
+    if (tipo === 'distraccion' && plan && !usadas.includes('plan')) {
+      estrategia = { id: 'plan', nivel: 0, titulo: 'Lo que decidiste hacer', accion: 'plan', texto: plan };
+    } else {
+      // El plan no cuenta para escalar la intensidad de las estrategias del catálogo
+      const veces = delTipo.filter((d) => !(d.estrategia && d.estrategia.id === 'plan')).length;
+      estrategia = elegirEstrategia(tipo, usadas, textoPaso, veces + 1);
+    }
 
     if (!estrategia) {
       return res.status(200).json({ agotadas: true, sugerirParar: true });
@@ -120,6 +136,7 @@ router.post('/:id/dificultades', async (req, res) => {
     const d = sesion.dificultades[sesion.dificultades.length - 1];
     res.status(201).json({ ...d.toObject(), sugerirParar: sesion.dificultades.length >= 4 });
   } catch (e) {
+    console.error(e);
     enviarError(res, 500, 'ERROR_SERVIDOR', 'Error en el servidor');
   }
 });
