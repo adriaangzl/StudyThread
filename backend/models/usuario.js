@@ -7,7 +7,7 @@ const usuarioSchema = new mongoose.Schema(
     contrasena: { type: String, required: true, minlength: 6 },
     ajustes: {
       planDistraccion: { type: String, default: '' },
-      intervaloComprobacion: { type: Number, default: 25 },
+      intervaloComprobacion: { type: Number, default: 20 },
     },
   },
   { timestamps: true }
