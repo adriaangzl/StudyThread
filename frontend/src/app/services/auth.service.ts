@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
 
-const API = 'http://localhost:3000/api';
+const API = '/api';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -28,8 +28,21 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+  // Hay token y no ha caducado (el JWT lleva la caducidad `exp` en segundos)
   estaAutenticado() {
-    return !!this.obtenerToken();
+    const token = this.obtenerToken();
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (payload.exp && payload.exp * 1000 < Date.now()) {
+        this.cerrarSesion();
+        return false;
+      }
+    } catch {
+      this.cerrarSesion();
+      return false;
+    }
+    return true;
   }
 
   cerrarSesion() {

@@ -1,0 +1,15 @@
+.his-banda { background: var(--degradado); padding: 36px 20px 92px; }
+.his-banda-in { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.his-banda h1 { color: #fff; font-size: 30px; }
+.his-banda p { color: #e4e6ff; }
+
+.his-card {
+  width: calc(100% - 40px);
+  max-width: 960px;
+  margin: -60px auto 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Mensajes sueltos («Cargando…», «No hay sesiones…») sobre fondo blanco para que se lean sobre la banda */
+.his-card > p:not(.error) { background: #fff; padding: 16px 20px; border-radius: 16px; box-shadow: var(--sombra); }

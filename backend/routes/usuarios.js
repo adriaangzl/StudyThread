@@ -20,9 +20,9 @@ router.put('/me/ajustes', proteger, async (req, res) => {
 
     if (intervaloComprobacion !== undefined) {
       const n = Number(intervaloComprobacion);
-      // 0 = no comprobar
-      if (!Number.isInteger(n) || n < 0 || n > 120) {
-        return res.status(400).json({ error: { codigo: 'INTERVALO_INVALIDO', mensaje: 'El intervalo debe ser un número entero de minutos entre 0 y 120' } });
+      // 0 = no comprobar; 0,5 (30 segundos) permite probar el aviso
+      if ((!Number.isInteger(n) && n !== 0.5) || n < 0 || n > 120) {
+        return res.status(400).json({ error: { codigo: 'INTERVALO_INVALIDO', mensaje: 'El intervalo debe ser 0,5 o un número entero de minutos entre 0 y 120' } });
       }
       req.usuario.ajustes.intervaloComprobacion = n;
     }

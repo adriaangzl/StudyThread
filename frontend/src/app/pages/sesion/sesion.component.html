@@ -1,7 +1,15 @@
-<main class="pagina">
+<div class="ses">
+  <header class="ses-banda">
+    <div class="ses-banda-in">
+      <h1>{{ sesion ? sesion.objetivo : 'Sesión' }}</h1>
+      @if (sesion) {
+        <p>{{ hechos }} de {{ sesion.pasos.length }} pasos completados</p>
+      }
+    </div>
+  </header>
+
+  <main class="ses-card">
   @if (sesion) {
-    <h1>{{ sesion.objetivo }}</h1>
-    <p>{{ hechos }} de {{ sesion.pasos.length }} pasos completados</p>
     <div class="barra">
       <div [style.width.%]="porcentaje"></div>
       @for (m of marcas; track $index) {
@@ -42,6 +50,18 @@
             <button type="button" class="volver" (click)="interrumpirDesdeValoracion()">Interrumpir la sesión</button>
             <div class="pista">Parar también es una opción válida</div>
           </section>
+        }
+
+        @if (comprobando) {
+          <div style="position:fixed;inset:0;background:rgba(15,15,35,.6);z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem">
+          <section class="valorar" style="max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.35)">
+            <div class="icono-q">?</div>
+            <h2>¿Sigues con este paso?</h2>
+            <p>{{ siguiente?.texto }}</p>
+            <button type="button" class="ok" (click)="sigoConElPaso()">Sí, sigo</button>
+            <button type="button" class="otra" (click)="meHeDistraido()">Me he distraído</button>
+          </section>
+          </div>
         }
 
         @if (siguiente) {
@@ -181,4 +201,5 @@
   @if (error) {
     <p class="error">{{ error }}</p>
   }
-</main>
+  </main>
+</div>

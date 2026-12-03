@@ -34,6 +34,7 @@
       }
     </div>
 
+    <div class="columna">
     @if (ultima) {
       <aside class="tarjeta-i">
         <small class="etiqueta">ÚLTIMA SESIÓN</small>
@@ -46,6 +47,19 @@
         <a [routerLink]="ultima.estado === 'en curso' ? ['/sesion', ultima._id] : ['/resumen', ultima._id]" class="enlace-i">Ver resumen →</a>
       </aside>
     }
+
+      <section class="tarjeta-i">
+        <small class="etiqueta">MI PLAN SI ME DISTRAIGO</small>
+        <label>
+          Voy a…
+          <input type="text" [(ngModel)]="plan" name="plan" maxlength="200" placeholder="Ej: dejar el móvil en otra habitación"
+                 (ngModelChange)="planGuardado = false" (keydown.enter)="guardarPlan()" />
+        </label>
+        <button type="button" (click)="guardarPlan()">Guardar plan</button>
+        @if (planGuardado) { <p>Plan guardado</p> }
+        @if (planError) { <p class="error">{{ planError }}</p> }
+      </section>
+    </div>
   </div>
 
   @if (error) { <p class="error">{{ error }}</p> }

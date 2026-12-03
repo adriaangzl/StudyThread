@@ -7,3 +7,10 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
   return auth.estaAutenticado() ? true : router.parseUrl('/login');
 };
+
+// Login y registro: si ya hay sesión iniciada, ir directamente a Inicio
+export const invitadoGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.estaAutenticado() ? router.parseUrl('/inicio') : true;
+};

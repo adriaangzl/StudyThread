@@ -6,6 +6,7 @@ import { SesionService } from '../../services/sesion.service';
   selector: 'app-resumen',
   imports: [RouterLink],
   templateUrl: './resumen.component.html',
+  styleUrl: './resumen.component.css',
 })
 export class ResumenComponent implements OnInit {
   sesion: any = null;

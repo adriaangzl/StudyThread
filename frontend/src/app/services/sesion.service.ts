@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
-const API = 'http://localhost:3000/api/sesiones';
+const API = '/api/sesiones';
 
 @Injectable({ providedIn: 'root' })
 export class SesionService {

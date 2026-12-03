@@ -7,6 +7,7 @@ import { SesionService } from '../../services/sesion.service';
   selector: 'app-sesion',
   imports: [FormsModule, RouterLink],
   templateUrl: './sesion.component.html',
+  styleUrl: './sesion.component.css',
 })
 export class SesionComponent implements OnInit, OnDestroy {
   sesion: any = null;
@@ -36,6 +37,10 @@ export class SesionComponent implements OnInit, OnDestroy {
   segundos = 0;
   private reloj: any;
 
+  // Comprobación periódica (RF-04)
+  comprobando = false;
+  private comprobador: any;
+
   constructor(
     private ruta: ActivatedRoute,
     private servicio: SesionService,
@@ -45,7 +50,10 @@ export class SesionComponent implements OnInit, OnDestroy {
   ngOnInit() {
     const id = this.ruta.snapshot.paramMap.get('id')!;
     this.servicio.obtener(id).subscribe({
-      next: (s) => (this.sesion = s),
+      next: (s) => {
+        this.sesion = s;
+        this.iniciarComprobacion();
+      },
       error: () => (this.error = 'No se pudo cargar la sesión'),
     });
   }
@@ -90,6 +98,34 @@ export class SesionComponent implements OnInit, OnDestroy {
 
   nombreTipo(id: string) {
     return this.tipos.find((t) => t.id === id)?.nombre || id;
+  }
+
+  // --- Comprobación periódica ---
+  // Cada «intervaloComprobacion» minutos pregunta si sigue con el paso (0 = no comprobar)
+  private iniciarComprobacion() {
+    this.detenerComprobacion();
+    const minutos = Number(this.sesion?.ajustes?.intervaloComprobacion) || 0;
+    if (minutos <= 0 || !this.abierta) return;
+    this.comprobador = setInterval(() => {
+      // Solo interrumpe si está trabajando: no si ya está pidiendo ayuda o valorando
+      if (this.abierta && this.fase === 'normal' && !this.pendiente && this.siguiente) {
+        this.comprobando = true;
+      }
+    }, minutos * 60000);
+  }
+
+  private detenerComprobacion() {
+    clearInterval(this.comprobador);
+    this.comprobando = false;
+  }
+
+  sigoConElPaso() {
+    this.iniciarComprobacion(); // vuelve a contar desde ahora
+  }
+
+  meHeDistraido() {
+    this.iniciarComprobacion();
+    this.elegir('distraccion');
   }
 
   // --- Pasos ---
@@ -165,6 +201,7 @@ export class SesionComponent implements OnInit, OnDestroy {
   // --- Cierre de la sesión ---
   // Abre el panel «Nota para volver»
   parar(motivo = 'voluntaria') {
+    this.detenerComprobacion();
     this.motivoCierre = motivo;
     this.nota = { donde: '', alVolver: '' };
     this.fase = 'nota';
@@ -204,6 +241,7 @@ export class SesionComponent implements OnInit, OnDestroy {
       next: (s) => {
         this.sesion = s;
         this.fase = 'normal';
+        this.iniciarComprobacion();
       },
       error: () => (this.error = 'No se pudo reanudar la sesión'),
     });
@@ -246,10 +284,11 @@ export class SesionComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     clearInterval(this.reloj);
+    clearInterval(this.comprobador);
   }
 
 
   private irAlResumen() {
     this.router.navigate(['/resumen', this.sesion._id]);
   }
-}
+}

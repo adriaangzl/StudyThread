@@ -1,10 +1,15 @@
-<main class="resumen">
-  @if (sesion) {
-    <header class="resumen-cab">
-      <h1>Buen trabajo</h1>
-      <p>Resumen de la sesión: {{ sesion.objetivo }}</p>
-    </header>
+<div class="res">
+  <header class="res-banda">
+    <div class="res-banda-in">
+      <h1>{{ sesion ? 'Buen trabajo' : 'Resumen' }}</h1>
+      @if (sesion) {
+        <p>Resumen de la sesión: {{ sesion.objetivo }}</p>
+      }
+    </div>
+  </header>
 
+  <main class="res-card">
+  @if (sesion) {
     <div class="stats3">
       <div class="stat principal">
         <b>{{ hechos }} de {{ sesion.pasos.length }}</b>
@@ -53,9 +58,11 @@
         @if (sesion.estado === 'interrumpida') {
           <a [routerLink]="['/sesion', sesion._id]" class="enlace-i">Retomar sesión →</a>
         }
-        <a routerLink="/inicio" class="boton-grande">Cerrar resumen</a>
       </aside>
     </div>
+
+    <a routerLink="/inicio" class="boton-grande">Volver al inicio →</a>
   }
   @if (error) { <p class="error">{{ error }}</p> }
-</main>
+  </main>
+</div>

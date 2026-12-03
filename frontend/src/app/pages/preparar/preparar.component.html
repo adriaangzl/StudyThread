@@ -1,28 +1,61 @@
-<main class="pagina">
-  <h1>Preparar sesión</h1>
+<div class="prep">
+  <header class="prep-banda">
+    <div class="prep-banda-in">
+      <h1>Preparar sesión</h1>
+      <p>Un objetivo claro y pasos pequeños: lo difícil es empezar.</p>
+    </div>
+  </header>
 
-  <label>¿Qué quieres conseguir hoy?
-    <input [(ngModel)]="objetivo" placeholder="Ej: entender el tema 3 de redes" />
-  </label>
+  <div class="prep-grid">
+    <section class="prep-card">
+      <label>
+        ¿Qué quieres conseguir hoy?
+        <input [(ngModel)]="objetivo" placeholder="Ej: entender el tema 3 de redes" />
+      </label>
 
-  <h2>Pasos pequeños</h2>
-  <ol>
-    @for (p of pasos; track $index) {
-      <li>{{ p }} <button type="button" class="secundario" (click)="quitar($index)">Quitar</button></li>
-    }
-  </ol>
-  <div class="fila">
-    <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Añade un paso" />
-    <button type="button" (click)="anadir()">Añadir</button>
+      <h2>Pasos pequeños</h2>
+      @if (pasos.length) {
+        <ol class="prep-pasos">
+          @for (p of pasos; track $index) {
+            <li>
+              <span class="num">{{ $index + 1 }}</span>
+              <span class="txt">{{ p }}</span>
+              <button type="button" class="x" (click)="quitar($index)" aria-label="Quitar paso">×</button>
+            </li>
+          }
+        </ol>
+      }
+      <div class="prep-fila">
+        <input [(ngModel)]="nuevoPaso" (keydown.enter)="anadir()" placeholder="Escribe un paso pequeño" />
+        <button type="button" class="secundario" (click)="anadir()">+ Añadir paso</button>
+      </div>
+    </section>
+
+    <div class="prep-col">
+      <aside class="prep-card">
+        <div class="prep-plan-cab">
+          <span class="icono">!</span>
+          <div>
+            <strong>Si me distraigo, haré…</strong>
+            <small>Tu plan</small>
+          </div>
+        </div>
+        @if (editandoPlan) {
+          <input type="text" [(ngModel)]="plan" name="plan" maxlength="200"
+                 placeholder="Ej: dejar el móvil en otra habitación" (keydown.enter)="editandoPlan = false" />
+          <button type="button" class="enlace-plan" (click)="editandoPlan = false">Listo</button>
+        } @else {
+          <div class="prep-plan-texto">{{ plan || 'Todavía no tienes un plan. Puedes añadirlo aquí o en Ajustes.' }}</div>
+          <button type="button" class="enlace-plan" (click)="editandoPlan = true">{{ plan ? 'Editar plan' : 'Añadir plan' }}</button>
+        }
+        <p class="prep-nota">Viene de tus Ajustes. Aquí puedes cambiarlo solo para esta sesión.</p>
+      </aside>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+      <button type="button" class="prep-empezar" (click)="empezar()" [disabled]="cargando">Empezar sesión →</button>
+      <p class="prep-ayuda">Podrás pedir ayuda en cualquier momento</p>
+    </div>
   </div>
-
-  @if (error) {
-    <p class="error">{{ error }}</p>
-  }
-  <label>
-    Si me distraigo, voy a…
-    <input type="text" [(ngModel)]="plan" name="plan" maxlength="200" placeholder="Opcional" />
-  </label>
-  <p>Viene de tus Ajustes. Aquí puedes cambiarlo solo para esta sesión.</p>
-  <button type="button" (click)="empezar()" [disabled]="cargando">Empezar sesión</button>
-</main>
+</div>

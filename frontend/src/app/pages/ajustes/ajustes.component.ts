@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
-const API = 'http://localhost:3000/api/usuarios/me';
+const API = '/api/usuarios/me';
 
 @Component({
   selector: 'app-ajustes',
@@ -23,6 +23,7 @@ export class AjustesComponent implements OnInit {
   ];
   readonly intervalos = [
     { valor: 0, texto: 'No comprobar' },
+    { valor: 0.5, texto: 'Cada 30 segundos (para probar el aviso)' },
     { valor: 10, texto: 'Cada 10 minutos' },
     { valor: 15, texto: 'Cada 15 minutos' },
     { valor: 20, texto: 'Cada 20 minutos' },

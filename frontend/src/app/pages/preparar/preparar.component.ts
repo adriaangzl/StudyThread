@@ -8,6 +8,7 @@ import { SesionService } from '../../services/sesion.service';
   selector: 'app-preparar',
   imports: [FormsModule],
   templateUrl: './preparar.component.html',
+  styleUrl: './preparar.component.css',
 })
 export class PrepararComponent implements OnInit {
   objetivo = '';
@@ -16,6 +17,7 @@ export class PrepararComponent implements OnInit {
   pasos: string[] = [];
   error = '';
   cargando = false;
+  editandoPlan = false;
 
   constructor(
     private servicio: SesionService,
@@ -25,7 +27,7 @@ export class PrepararComponent implements OnInit {
 
   ngOnInit() {
     // El plan por defecto viene de los ajustes del usuario
-    this.http.get<any>('http://localhost:3000/api/usuarios/me').subscribe({
+    this.http.get<any>('/api/usuarios/me').subscribe({
       next: (r) => {
         const u = r.usuario ?? r;
         this.plan = u.ajustes?.planDistraccion ?? '';

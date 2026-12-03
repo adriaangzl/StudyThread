@@ -1,0 +1,17 @@
+.ses-banda { background: var(--degradado); padding: 36px 20px 92px; }
+.ses-banda-in { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.ses-banda h1 { color: #fff; font-size: 30px; overflow-wrap: anywhere; }
+.ses-banda p { color: #e4e6ff; }
+
+.ses-card {
+  width: calc(100% - 32px);
+  max-width: 720px;
+  margin: -60px auto 48px;
+  padding: 24px 28px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

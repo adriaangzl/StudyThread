@@ -28,7 +28,7 @@ const sesionSchema = new mongoose.Schema(
     
     ajustes: {
       planDistraccion: { type: String, default: '' },
-      intervaloComprobacion: { type: Number, default: 25 },
+      intervaloComprobacion: { type: Number, default: 0 },
     },
     pasos: [pasoSchema],
     dificultades: [dificultadSchema],

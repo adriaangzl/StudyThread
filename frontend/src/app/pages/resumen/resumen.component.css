@@ -1,0 +1,13 @@
+.res-banda { background: var(--degradado); padding: 36px 20px 92px; }
+.res-banda-in { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.res-banda h1 { color: #fff; font-size: 30px; }
+.res-banda p { color: #e4e6ff; overflow-wrap: anywhere; }
+
+.res-card {
+  width: calc(100% - 40px);
+  max-width: 960px;
+  margin: -60px auto 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
